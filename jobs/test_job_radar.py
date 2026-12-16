@@ -49,7 +49,7 @@ class JobRadarFilterTests(unittest.TestCase):
             "3D Artist", "Blender and game-ready assets", location="Germany"
         ))
         self.assertEqual(score, 0)
-        self.assertIn("Ukraine/Europe/global eligibility", reason)
+        self.assertIn("Geography excludes", reason)
 
     def test_country_specific_requirement_overrides_worldwide_remote_label(self):
         score, reason = score_job(self.job(
