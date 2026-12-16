@@ -64,13 +64,13 @@ class JobFilterTests(unittest.TestCase):
         ))
         self.assertGreaterEqual(score, 80, reason)
 
-    def test_keeps_us_only_lead_for_manual_review(self):
+    def test_rejects_roles_restricted_to_the_united_states(self):
         score, reason = score_job(sample_job(
             location="Remote",
             description="Remote role. Candidates must be located in the United States."
         ))
-        self.assertGreater(score, 0)
-        self.assertIn("verify manually", reason)
+        self.assertEqual(score, 0)
+        self.assertIn("Geography excludes", reason)
 
     def test_rejects_generic_graphic_designer_without_target_art_evidence(self):
         score, reason = score_job(sample_job(
@@ -80,20 +80,21 @@ class JobFilterTests(unittest.TestCase):
         self.assertEqual(score, 0)
         self.assertEqual(reason, "Excluded role")
 
-    def test_keeps_unpaid_roles_with_warning_for_manual_review(self):
+    def test_rejects_unpaid_roles(self):
         score, reason = score_job(sample_job(description="Unpaid volunteer position."))
-        self.assertGreater(score, 0)
-        self.assertIn("unpaid/volunteer", reason)
+        self.assertEqual(score, 0)
+        self.assertIn("Unpaid", reason)
 
-    def test_keeps_lower_scoring_target_role_with_relevance_warning(self):
+    def test_keeps_lower_scoring_remote_target_role_but_delivery_filter_rejects_it(self):
         score, reason = score_job(sample_job(
             title="3D Artist",
-            location="Unknown",
+            location="Remote Worldwide",
             description="Simple 3D work."
         ))
         self.assertGreater(score, 0)
         self.assertLess(score, 80)
         self.assertIn("lower relevance", reason)
+        self.assertFalse(is_delivery_qualified(score))
 
 
     def test_only_scores_80_and_above_are_delivery_qualified(self):
