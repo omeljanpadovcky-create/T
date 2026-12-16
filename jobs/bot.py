@@ -1005,10 +1005,13 @@ def summarize_vacancy_description(raw_description):
 
 
 def send_job_card(job, short_id):
-    """Send any collected vacancy listing; score is informational only."""
+    """Send only vacancies that meet the configured relevance threshold."""
     score = int(job.get("score") or 0)
-    if not 0 <= score <= 100:
-        raise ValueError(f"Invalid relevance label: {score}/100.")
+    if not is_delivery_qualified(score):
+        raise ValueError(
+            f"Vacancy score {score}/100 is below the delivery threshold "
+            f"({CONFIG.get('minimum_score', 80)}/100)."
+        )
     description = summarize_vacancy_description(job.get("description"))
     if len(description) > 900:
         description = description[:897].rsplit(" ", 1)[0] + "..."
