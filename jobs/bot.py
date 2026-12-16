@@ -644,6 +644,16 @@ def score_job(job):
 
     remote_ok = bool(re.search(r'\b(remote|remotely|work from home|distributed|віддален|дистанційн)\b', searchable, re.I))
     scope_ok = bool(re.search(r'\b(ukraine|україн[а-яіїєґ]*|lviv|kyiv|dnipro|odesa|kharkiv|vinnytsia|europe|european union|eu|emea|worldwide|anywhere|global)\b', searchable, re.I))
+    # Hard eligibility gates: remote work must be explicit, the role must
+    # include Ukraine/Europe/EMEA/global eligibility, and unpaid work is out.
+    if unpaid:
+        return 0, "Unpaid, volunteer or commission-only role"
+    if outside_geo or country_limited:
+        return 0, "Geography excludes or restricts Ukraine"
+    if not remote_ok:
+        return 0, "Remote work not confirmed"
+    if not scope_ok:
+        return 0, "Ukraine/Europe/global eligibility not confirmed"
 
     target_patterns = (r'\b3d\b', r'\bblender\b', r'game.?asset', r'game.?artist', r'character artist', r'environment artist', r'prop artist', r'technical artist', r'3d model(?:er|ler)', r'hard.?surface artist', r'texture artist', r'3d generalist', r'3d sculptor', r'weapons artist')
     if not any(re.search(pattern, title, re.I) for pattern in target_patterns):
