@@ -44,21 +44,21 @@ class JobRadarFilterTests(unittest.TestCase):
         score, reason = score_job(job)
         self.assertGreaterEqual(score, 80, reason)
 
-    def test_country_specific_remote_location_is_kept_for_manual_review(self):
+    def test_country_specific_remote_location_without_ukraine_scope_is_rejected(self):
         score, reason = score_job(self.job(
             "3D Artist", "Blender and game-ready assets", location="Germany"
         ))
-        self.assertGreater(score, 0)
-        self.assertIn("verify manually", reason)
+        self.assertEqual(score, 0)
+        self.assertIn("Ukraine/Europe/global eligibility", reason)
 
-    def test_country_specific_requirement_in_description_is_kept_for_manual_review(self):
+    def test_country_specific_requirement_overrides_worldwide_remote_label(self):
         score, reason = score_job(self.job(
             "3D Artist",
             "Blender. Candidates must be based in Germany.",
             location="Remote · Worldwide"
         ))
-        self.assertGreater(score, 0)
-        self.assertIn("verify manually", reason)
+        self.assertEqual(score, 0)
+        self.assertIn("Geography excludes", reason)
 
     def test_minimum_score_is_eighty(self):
         from bot import CONFIG
@@ -69,10 +69,10 @@ class JobRadarFilterTests(unittest.TestCase):
         self.assertEqual(score, 0)
         self.assertEqual(reason, "Excluded role")
 
-    def test_unpaid_role_is_kept_with_manual_review_warning(self):
+    def test_unpaid_role_is_rejected(self):
         score, reason = score_job(self.job("3D Artist", "Unpaid volunteer opportunity"))
-        self.assertGreater(score, 0)
-        self.assertIn("unpaid/volunteer", reason)
+        self.assertEqual(score, 0)
+        self.assertIn("Unpaid", reason)
 
 
 if __name__ == "__main__":
