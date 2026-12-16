@@ -644,6 +644,16 @@ def score_job(job):
 
     remote_ok = bool(re.search(r'\b(remote|remotely|work from home|distributed|віддален|дистанційн)\b', searchable, re.I))
     scope_ok = bool(re.search(r'\b(ukraine|україн[а-яіїєґ]*|lviv|kyiv|dnipro|odesa|kharkiv|vinnytsia|europe|european union|eu|emea|worldwide|anywhere|global)\b', searchable, re.I))
+    # Hard eligibility gates: remote work must be explicit, the role must
+    # include Ukraine/Europe/EMEA/global eligibility, and unpaid work is out.
+    if unpaid:
+        return 0, "Unpaid, volunteer or commission-only role"
+    if outside_geo or country_limited:
+        return 0, "Geography excludes or restricts Ukraine"
+    if not remote_ok:
+        return 0, "Remote work not confirmed"
+    if not scope_ok:
+        return 0, "Ukraine/Europe/global eligibility not confirmed"
 
     target_patterns = (r'\b3d\b', r'\bblender\b', r'game.?asset', r'game.?artist', r'character artist', r'environment artist', r'prop artist', r'technical artist', r'3d model(?:er|ler)', r'hard.?surface artist', r'texture artist', r'3d generalist', r'3d sculptor', r'weapons artist')
     if not any(re.search(pattern, title, re.I) for pattern in target_patterns):
@@ -687,9 +697,13 @@ def score_job(job):
     return score, ", ".join(reason_parts)
 
 def is_delivery_qualified(score):
-    """Do not filter collected listings by relevance score."""
-    value = int(score or 0)
-    return 0 <= value <= 100
+    """Only deliver vacancies meeting the configured relevance threshold."""
+    try:
+        value = int(score)
+        minimum = int(CONFIG.get("minimum_score", 80))
+    except (TypeError, ValueError):
+        return False
+    return minimum <= value <= 100
 
 
 def normalize_job_url(value):
@@ -991,10 +1005,13 @@ def summarize_vacancy_description(raw_description):
 
 
 def send_job_card(job, short_id):
-    """Send any collected vacancy listing; score is informational only."""
+    """Send only vacancies that meet the configured relevance threshold."""
     score = int(job.get("score") or 0)
-    if not 0 <= score <= 100:
-        raise ValueError(f"Invalid relevance label: {score}/100.")
+    if not is_delivery_qualified(score):
+        raise ValueError(
+            f"Vacancy score {score}/100 is below the delivery threshold "
+            f"({CONFIG.get('minimum_score', 80)}/100)."
+        )
     description = summarize_vacancy_description(job.get("description"))
     if len(description) > 900:
         description = description[:897].rsplit(" ", 1)[0] + "..."
@@ -1062,16 +1079,18 @@ def main():
         raise RuntimeError("Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID GitHub Secret.")
 
     SOURCE_HEALTH.clear()
-    # Persist only confirmed Telegram deliveries. Keep a separate in-run set
-    # so duplicate sources are collapsed without marking unsent jobs as seen.
-    applications = load_json(APPLICATIONS_PATH, {})
-    # Rebuild the deduplication index only from vacancies whose Telegram
-    # delivery was confirmed (message_id). Older button-era code could mark
-    # a vacancy as seen before delivery, silently suppressing it forever.
-    seen = set()
-    for delivered_job in applications.values():
-        if isinstance(delivered_job, dict) and delivered_job.get("message_id"):
-            seen.update(job_identity_keys(delivered_job))
+    # seen.json is the compact source of truth. Do not load or rewrite the
+    # legacy applications.json (it grew beyond GitHub's 100 MB file limit).
+    stored_seen = load_json(SEEN_PATH, [])
+    if isinstance(stored_seen, dict):
+        seen = set(stored_seen.get("keys", []))
+    elif isinstance(stored_seen, list):
+        seen = set(stored_seen)
+    else:
+        seen = set()
+    delivery_log = load_json(ROOT / "delivery_log.json", [])
+    if not isinstance(delivery_log, list):
+        delivery_log = []
     scan_seen = set(seen)
     jobs = collect_jobs()
     matches = []
@@ -1103,6 +1122,8 @@ def main():
             scan_seen.update(identity_keys)
 
     matches.sort(key=lambda item: item[0], reverse=True)
+    max_results = CONFIG.get("max_results_per_run") or 10
+    matches = matches[:max(1, int(max_results))]
     sent = 0
     for score, reason, key, identity_keys, job in matches:
         short_id = key[:16]
@@ -1110,10 +1131,7 @@ def main():
             "id": short_id, "title": as_text(job.get("title")),
             "company": as_text(job.get("company")), "location": as_text(job.get("location")),
             "url": as_text(job.get("url")), "description": as_text(job.get("description"))[:12000],
-            "source": as_text(job.get("source")), "score": score, "reason": reason,
-            "status": "new", "package_revision": 0,
-            "conclusion_uk": build_ukrainian_conclusion(job, score, reason),
-            "analysis_uk": analyze_job_uk(job)
+            "source": as_text(job.get("source")), "score": score, "reason": reason
         }
         # send_telegram raises on HTTP/API errors; never mark this vacancy
         # as delivered unless Telegram returned a confirmed message object.
@@ -1124,16 +1142,18 @@ def main():
                 "the vacancy remains unseen and will be retried on the next scan."
             )
         stored_job["message_id"] = telegram_message["message_id"]
-        applications[short_id] = stored_job
+        stored_job["delivered_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        delivery_log.append(stored_job)
+        delivery_log = delivery_log[-5000:]
         seen.update(identity_keys)
-        save_json(APPLICATIONS_PATH, applications)
         save_json(SEEN_PATH, sorted(seen))
+        save_json(ROOT / "delivery_log.json", delivery_log)
         sent += 1
 
     # Keep Telegram quiet between alerts. Warn only if every source failed.
     if not SOURCE_HEALTH or all(not item.get("ok") for item in SOURCE_HEALTH):
         send_telegram("⚠️ <b>MYSHKA JOB RADAR</b>\nНе вдалося отримати дані з жодного джерела. Перевірка повториться за розкладом.")
-    print(f"Scanned {len(jobs)} listings; eligible {eligible_count}; sent {sent} new matches; saved {len(applications)} application records.")
+    print(f"Scanned {len(jobs)} listings; score-qualified {eligible_count}; new candidates {len(matches)}; Telegram-confirmed sent {sent}; dedup keys saved {len(seen)}.")
     print("Top rejection reasons: " + json.dumps(dict(sorted(rejection_counts.items(), key=lambda item: item[1], reverse=True)[:8]), ensure_ascii=False))
 
 
