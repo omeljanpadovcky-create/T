@@ -7,7 +7,7 @@ on:
       - ".github/workflows/myshka-job-radar.yml"
       - "jobs/**"
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "*/15 * * * *"
   workflow_dispatch:
     inputs:
       run_scan:
@@ -30,7 +30,7 @@ jobs:
     # events created by the state-persistence step.
     if: github.event_name == 'schedule' || github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -93,7 +93,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add jobs/seen.json jobs/applications.json jobs/statuses.json jobs/update_offset.json jobs/editing.json
+          git add jobs/seen.json jobs/delivery_log.json jobs/statuses.json jobs/update_offset.json jobs/editing.json
           if ! git diff --cached --quiet; then
             git commit -m "chore: persist MYSHKA vacancy deduplication state"
             git push || { git pull --rebase origin main && git push; }
