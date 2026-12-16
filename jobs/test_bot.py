@@ -89,7 +89,8 @@ class JobFilterTests(unittest.TestCase):
         score, reason = score_job(sample_job(
             title="3D Artist",
             location="Remote Worldwide",
-            description="Simple 3D work."
+            description="Simple 3D work.",
+            tags=[]
         ))
         self.assertGreater(score, 0)
         self.assertLess(score, 80)
