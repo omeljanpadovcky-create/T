@@ -96,28 +96,29 @@ class JobFilterTests(unittest.TestCase):
         self.assertIn("lower relevance", reason)
 
 
-    def test_no_relevance_score_threshold_blocks_collected_listings(self):
-        self.assertTrue(is_delivery_qualified(0))
-        self.assertTrue(is_delivery_qualified(1))
-        self.assertTrue(is_delivery_qualified(79))
+    def test_only_scores_80_and_above_are_delivery_qualified(self):
+        self.assertFalse(is_delivery_qualified(0))
+        self.assertFalse(is_delivery_qualified(1))
+        self.assertFalse(is_delivery_qualified(79))
         self.assertTrue(is_delivery_qualified(80))
         self.assertTrue(is_delivery_qualified(100))
         self.assertFalse(is_delivery_qualified(101))
 
 
 class VacancyCardTests(unittest.TestCase):
-    def test_sender_allows_score_zero_and_lower_relevance(self):
+    def test_sender_rejects_scores_below_80_without_telegram_call(self):
         for score in (0, 1, 79):
             job = {
-                "score": score, "title": "Graphic Designer", "company": "Studio",
-                "location": "On-site", "url": "https://example.com/job",
-                "description": "Marketing design", "source": "Test",
+                "score": score, "title": "3D Artist", "company": "Studio",
+                "location": "Remote Worldwide", "url": "https://example.com/job",
+                "description": "Blender game assets", "source": "Test",
             }
             with patch("bot.summarize_vacancy_description", return_value="Summary"), patch(
                 "bot.send_telegram"
             ) as send:
-                send_job_card(job, "test")
-            self.assertEqual(send.call_count, 1)
+                with self.assertRaises(ValueError):
+                    send_job_card(job, "test")
+            self.assertEqual(send.call_count, 0)
 
     def test_sender_allows_score_80_and_100(self):
         for score in (80, 100):
