@@ -1,25 +1,25 @@
 # MYSHKA TRADING AI
 
-A separate screenshot-analysis mini app in this repository.
+A chart screenshot-analysis mini app at `/trading-ai/`.
 
 ## What it does
-- Accepts one PNG, JPEG, or WEBP chart screenshot.
-- Sends the image to the OpenAI Responses API from a server-side Vercel Function.
-- Returns an educational Ukrainian-language description of visible candles, trend structure, possible support/resistance areas, readable indicators, uncertainty, and risks.
-- Does not connect to a broker account, execute trades, or provide guaranteed signals.
+- Accepts PNG, JPEG, or WEBP chart screenshots (about 3 MB maximum).
+- Sends the image to the existing APINEX OpenAI-compatible API from a server-side Vercel Function.
+- Uses the existing `APINEX_API_KEY`, `JEV_APINEX_MODEL`, and `JEV_ACCESS_TOKEN` project secrets where available.
+- Returns structured Ukrainian-language educational analysis of visible candles, market structure, support/resistance, indicators, alternative scenarios, uncertainty, and risks.
+- Does not connect to a broker account or execute trades.
 
-## Vercel setup
-The app is served at `/trading-ai/`. The API endpoint is `/api/trading/analyze`.
+## Vercel environment
+The API reuses existing project variables:
+- `APINEX_API_KEY` — APINEX credential (server-side only).
+- `JEV_ACCESS_TOKEN` — existing private MYSHKA access token.
+- `JEV_APINEX_MODEL` — optional model override; fallback is `gpt-6-astra` (must support image input on APINEX).
 
-Set these Environment Variables in the Vercel project connected to this repository:
-- `OPENAI_API_KEY` — secret API key from the OpenAI Platform. Never put it in browser code or commit it.
-- `MYSHKA_TRADING_ACCESS_TOKEN` — a long random password used to protect the analysis endpoint. The user enters this in the app.
-- `MYSHKA_TRADING_MODEL` — optional; defaults to `gpt-6.3-astra`. The selected model must be enabled for the API project.
+For a preview deployment, the same existing access token must be available to the Preview environment as well. Do not add API credentials to browser code or commit them.
 
-Redeploy after adding or changing Environment Variables. ChatGPT subscriptions do not include API usage; API calls are billed separately by OpenAI. Image input and generated output both count toward usage.
-
-## Local development
-The static page can be opened directly for layout review, but image analysis requires the deployed serverless endpoint and the environment variables above.
+## Endpoint
+- `GET /api/trading/analyze` — non-secret configuration status.
+- `POST /api/trading/analyze` — authenticated screenshot analysis.
 
 ## Limitations
-Screenshot interpretation can be wrong, especially with small labels, cropped charts, unusual colors, or missing price/time context. The response is educational analysis, not financial advice or an instruction to trade. Never use it as the sole basis for a financial decision.
+Image interpretation can be wrong, especially with cropped charts, small labels, or missing context. This is educational analysis, not financial advice or a trading signal. Never use it as the sole basis for a financial decision.
