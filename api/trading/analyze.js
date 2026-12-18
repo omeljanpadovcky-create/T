@@ -13,30 +13,31 @@ const safeEqual = (a, b) => {
 };
 
 export default async function handler(req, res) {
+  const apiKey = process.env.APINEX_API_KEY || "";
+  const accessToken = process.env.JEV_ACCESS_TOKEN || process.env.MYSHKA_TRADING_ACCESS_TOKEN || "";
+  const model = process.env.JEV_APINEX_MODEL || process.env.MYSHKA_TRADING_MODEL || "gpt-6-astra";
+
   if (req.method === "GET") {
     return json(res, 200, {
-      configured: Boolean(process.env.OPENAI_API_KEY && process.env.MYSHKA_TRADING_ACCESS_TOKEN),
-      modelConfigured: Boolean(process.env.MYSHKA_TRADING_MODEL || "gpt-6.3-astra")
+      configured: Boolean(apiKey && accessToken),
+      provider: "APINEX",
+      modelConfigured: Boolean(model)
     });
   }
   if (req.method !== "POST") {
     res.setHeader("Allow", "GET, POST");
     return json(res, 405, { ok: false, error: "Method not allowed" });
   }
-
-  const requiredToken = process.env.MYSHKA_TRADING_ACCESS_TOKEN || "";
-  if (!requiredToken) return json(res, 503, {
+  if (!accessToken) return json(res, 503, {
     ok: false, code: "TRADING_ACCESS_NOT_CONFIGURED",
-    error: "Сервер ще не налаштований: додай MYSHKA_TRADING_ACCESS_TOKEN у Vercel Environment Variables."
+    error: "Не знайдено наявний токен доступу MYSHKA у Vercel."
   });
-  if (!safeEqual(req.headers["x-myshka-trading-access"], requiredToken)) {
+  if (!safeEqual(req.headers["x-myshka-trading-access"], accessToken)) {
     return json(res, 401, { ok: false, error: "Код доступу неправильний." });
   }
-
-  const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) return json(res, 503, {
-    ok: false, code: "OPENAI_KEY_MISSING",
-    error: "AI ще не підключений. Додай OPENAI_API_KEY у Vercel Environment Variables."
+    ok: false, code: "APINEX_KEY_MISSING",
+    error: "APINEX_API_KEY не налаштований у Vercel."
   });
 
   const body = typeof req.body === "string"
@@ -50,28 +51,28 @@ export default async function handler(req, res) {
   const asset = String(body.asset || "").trim().slice(0, 80);
   const timeframe = String(body.timeframe || "Не вказано").slice(0, 20);
   const context = String(body.context || "").trim().slice(0, 500);
-  const model = process.env.MYSHKA_TRADING_MODEL || "gpt-6.3-astra";
 
   const instructions = [
-    "Ти MYSHKA TRADING AI — помічник з навчального технічного аналізу скриншотів графіків.",
-    "Відповідай українською, зрозуміло й структуровано. Аналізуй ТІЛЬКИ те, що реально видно на зображенні та в описі користувача.",
-    "Не вигадуй котирування, ціну, значення індикаторів, таймфрейми, рівні чи назви активів. Якщо елемент нерозбірливий або відсутній — прямо напиши це.",
-    "Розділяй спостереження та припущення. Позначай невизначеність і альтернативні сценарії.",
-    "Не видавай команду купити/продати, не обіцяй прибуток і не називай імовірність успіху без перевірених даних. Не пропонуй мартингейл, подвоєння ставки чи відіграш.",
-    "Не роби висновок про наступний рух ціни як факт. Якщо даних недостатньо, найкращий висновок — утриматися від рішення.",
-    "Структура відповіді: 1) Що видно на графіку; 2) Структура/напрямок (або невизначено); 3) Можливі зони підтримки й опору лише якщо їх можна обґрунтувати зображенням; 4) Індикатори та свічки, які можна прочитати; 5) Що підтвердило б або спростувало сценарії; 6) Основні ризики та чого не видно на скриншоті.",
+    "Ти MYSHKA TRADING AI — професійний помічник з навчального технічного аналізу скриншотів графіків.",
+    "Відповідай українською, зрозуміло й структуровано. Аналізуй лише те, що реально видно на зображенні та в описі.",
+    "Не вигадуй котирування, ціну, значення індикаторів, таймфрейми, рівні чи назви активів. Якщо елемент нерозбірливий — прямо скажи.",
+    "Розділяй факти, інтерпретацію та припущення. Вказуй альтернативні сценарії та рівень впевненості якісно, без вигаданих відсотків.",
+    "Визначай тренд і структуру (HH/HL або LH/LL, якщо можна підтвердити), свічкові формації, підтримку/опір, імпульс/консолідацію, індикатори та можливі зони ліквідності лише коли вони чітко видимі.",
+    "Для кожного сценарію поясни умову підтвердження та скасування. Якщо даних мало або графік неоднозначний — рекомендуй не поспішати з угодою.",
+    "Не видавай наказ купити/продати, не обіцяй прибуток, не вигадуй ймовірність успіху. Не пропонуй мартингейл, подвоєння ставки чи відіграш.",
+    "Структура: 1) короткий висновок; 2) що видно; 3) тренд і ринкова структура; 4) рівні/зони; 5) індикатори та свічки; 6) сценарій вгору і вниз з підтвердженням/скасуванням; 7) ризики та чого не видно.",
     "Наприкінці додай: «Це навчальний аналіз зображення, а не фінансова порада чи сигнал для угоди. Модель може помилятися.»"
   ].join("\n");
 
   const userText = [
-    "Актив (зі слів користувача): " + (asset || "не вказано"),
-    "Таймфрейм (зі слів користувача): " + timeframe,
+    "Актив: " + (asset || "не вказано"),
+    "Таймфрейм: " + timeframe,
     "Додатковий контекст: " + (context || "не надано"),
-    "Проаналізуй прикріплений скриншот за заданою структурою. Не домислюй дані."
+    "Проаналізуй скриншот максимально уважно. Не домислюй відсутні дані."
   ].join("\n");
 
   try {
-    const response = await fetch("https://api.openai.com/v1/responses", {
+    const response = await fetch("https://api.apinex.bond/v1/chat/completions", {
       method: "POST",
       headers: {
         "Authorization": "Bearer " + apiKey,
@@ -79,43 +80,43 @@ export default async function handler(req, res) {
       },
       body: JSON.stringify({
         model,
-        reasoning: { effort: "medium" },
-        max_output_tokens: 1400,
-        instructions,
-        input: [{
-          role: "user",
-          content: [
-            { type: "input_text", text: userText },
-            { type: "input_image", image_url: image, detail: "high" }
-          ]
-        }]
+        max_tokens: 1800,
+        temperature: 0.2,
+        messages: [
+          { role: "system", content: instructions },
+          { role: "user", content: [
+            { type: "text", text: userText },
+            { type: "image_url", image_url: { url: image, detail: "high" } }
+          ]}
+        ]
       }),
       signal: AbortSignal.timeout(55000)
     });
 
     if (!response.ok) {
-      let providerPayload = {};
-      try { providerPayload = await response.json(); } catch {}
-      const providerError = providerPayload?.error || {};
-      const code = typeof providerError.code === "string"
+      let payload = {};
+      try { payload = await response.json(); } catch {}
+      const providerError = payload?.error || {};
+      const providerCode = typeof providerError.code === "string"
         ? providerError.code.replace(/[^a-zA-Z0-9_.-]/g, "").slice(0, 80)
         : "";
       if (response.status === 401 || response.status === 403) {
-        return json(res, 502, { ok: false, error: "OpenAI відхилив ключ або доступ до моделі. Перевір API key та доступ до вибраної моделі.", providerStatus: response.status, providerCode: code || null });
+        return json(res, 502, { ok: false, error: "APINEX відхилив ключ або доступ до моделі. Перевір ключ і доступ.", providerStatus: response.status, providerCode: providerCode || null });
       }
       if (response.status === 429) {
-        return json(res, 429, { ok: false, error: "Ліміт або баланс OpenAI API вичерпано. Перевір білінг і ліміти.", providerCode: code || null });
+        return json(res, 429, { ok: false, error: "Вичерпано ліміт або баланс APINEX. Перевір баланс і ліміти.", providerCode: providerCode || null });
       }
-      return json(res, 502, { ok: false, error: "Сервіс AI повернув помилку. Перевір налаштування моделі та спробуй пізніше.", providerStatus: response.status, providerCode: code || null });
+      return json(res, 502, { ok: false, error: "APINEX повернув помилку. Перевір вибрану модель.", providerStatus: response.status, providerCode: providerCode || null });
     }
 
     const data = await response.json();
-    const analysis = typeof data.output_text === "string"
-      ? data.output_text.trim()
-      : (data.output || []).flatMap(item => item.content || []).filter(item => item.type === "output_text").map(item => item.text).join("\n").trim();
+    const message = data.choices?.[0]?.message?.content;
+    const analysis = typeof message === "string"
+      ? message.trim()
+      : Array.isArray(message) ? message.filter(x => x.type === "text").map(x => x.text).join("\n").trim() : "";
     if (!analysis) return json(res, 502, { ok: false, error: "AI повернув порожню відповідь." });
-    return json(res, 200, { ok: true, analysis, model, disclaimer: true });
+    return json(res, 200, { ok: true, analysis, model, provider: "APINEX", disclaimer: true });
   } catch {
-    return json(res, 502, { ok: false, error: "Не вдалося з'єднатися з AI. Спробуй ще раз." });
+    return json(res, 502, { ok: false, error: "Не вдалося з'єднатися з APINEX. Спробуй ще раз." });
   }
 }
