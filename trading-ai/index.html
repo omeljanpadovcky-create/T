@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b13">
+<title>MYSHKA TRADING AI — аналіз графіків</title>
+<style>
+:root{color-scheme:dark;--bg:#080b13;--panel:#111827;--panel2:#0d1421;--line:#263247;--text:#edf3ff;--muted:#9caec6;--mint:#7de0bd;--blue:#8caeff;--warn:#f5c879}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(850px 500px at 10% -10%,#203b6450,transparent 65%),var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--blue)}.wrap{max-width:1050px;margin:auto;padding:25px 18px 55px}.top{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:26px}.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.08em}.logo{width:44px;height:44px;border:1px solid #3b526d;background:#15243a;border-radius:14px;display:grid;place-items:center;font-size:24px}.eyebrow{font-size:10px;letter-spacing:.2em;color:var(--mint);font-weight:800}.status{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:7px 11px;border-radius:99px}
+.hero,.panel{background:linear-gradient(145deg,#121c2c,#0e1522);border:1px solid var(--line);border-radius:20px;padding:23px;margin-top:16px}.hero h1{font-size:clamp(34px,6vw,56px);line-height:1.03;letter-spacing:-.05em;margin:10px 0}.hero p{max-width:720px;color:var(--muted);margin:0}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}.chip{font-size:12px;color:#c7d6ef;background:#17243a;border:1px solid #2d4260;padding:5px 10px;border-radius:99px}
+.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;margin-top:16px}.panel{margin:0}.panel h2{font-size:17px;margin:0 0 15px}.field{margin:13px 0}.field label{display:block;font-size:12px;color:#c5d2e5;margin-bottom:7px}input,select,textarea{width:100%;background:#080f1b;border:1px solid #2c3b52;border-radius:11px;padding:12px;color:var(--text);font:inherit}input[type=file]{padding:10px}input:focus,select:focus,textarea:focus{outline:2px solid #6e9cff66;border-color:#789eff}textarea{min-height:86px;resize:vertical}.upload{border:1px dashed #526987;background:#0b1422;border-radius:14px;padding:15px}.preview{display:none;width:100%;max-height:330px;object-fit:contain;background:#070b12;border-radius:12px;margin-top:12px}.btn{border:0;border-radius:12px;background:var(--mint);color:#061a16;padding:13px 18px;font-weight:850;font-size:14px;cursor:pointer;width:100%;margin-top:8px}.btn:disabled{opacity:.55;cursor:wait}.result{white-space:pre-wrap;color:#dce7f8;line-height:1.7;min-height:180px}.placeholder{color:#8294ad}.notice{font-size:12px;color:var(--muted);margin-top:12px}.warning{color:var(--warn);background:#34281766;border:1px solid #6a512e;border-radius:12px;padding:12px;font-size:12px;margin-top:13px}.small{font-size:11px;color:#8192a9}.result-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}.pill{font-size:11px;border:1px solid #315b50;color:var(--mint);border-radius:99px;padding:4px 8px}.error{color:#ffb3b3}.foot{text-align:center;color:#71839d;font-size:11px;margin-top:23px}
+@media(max-width:760px){.wrap{padding:17px 13px 40px}.layout{grid-template-columns:1fr}.hero,.panel{padding:17px}.top{align-items:flex-start}.status{max-width:145px;text-align:center}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div class="brand"><div class="logo">🐭</div><div>MYSHKA TRADING AI<div class="eyebrow">CHART ANALYSIS ASSISTANT</div></div></div><div class="status" id="connection">Перевірка підключення…</div></header>
+<section class="hero"><div class="eyebrow">ТВІЙ ПОМІЧНИК ДЛЯ АНАЛІЗУ ГРАФІКІВ</div><h1>Спочатку аналіз.<br><span style="color:var(--mint)">Потім рішення.</span></h1><p>Завантаж скриншот графіка. MYSHKA опише видиму структуру ціни, можливі рівні та ризики — без обіцянок прибутку й без автоматичних угод.</p><div class="chips"><span class="chip">📈 Свічки й тренд</span><span class="chip">〰️ Підтримка / опір</span><span class="chip">🧭 Сценарії</span><span class="chip">🛡️ Ризики</span></div></section>
+<div class="layout">
+<section class="panel"><h2>① Завантаж графік</h2>
+<div class="field"><label for="access">Код доступу MYSHKA</label><input id="access" type="password" autocomplete="off" placeholder="Введи код доступу"></div>
+<div class="field"><label for="image">Скриншот графіка (PNG, JPG або WEBP)</label><div class="upload"><input id="image" type="file" accept="image/png,image/jpeg,image/webp"><img id="preview" class="preview" alt="Попередній перегляд графіка"></div></div>
+<div class="field"><label for="asset">Актив / валютна пара (необов'язково)</label><input id="asset" maxlength="80" placeholder="Наприклад: EUR/USD"></div>
+<div class="field"><label for="timeframe">Таймфрейм</label><select id="timeframe"><option>M1</option><option>M5</option><option>M15</option><option>M30</option><option>H1</option><option>H4</option><option>Не знаю</option></select></div>
+<div class="field"><label for="context">Що ще видно на графіку? (необов'язково)</label><textarea id="context" maxlength="500" placeholder="Наприклад: RSI 14, EMA 20/50, час до закриття свічки…"></textarea></div>
+<button class="btn" id="analyze">Проаналізувати графік</button>
+<div class="notice">Фото обробляється сервером для аналізу. Не надсилай скриншоти з особистими даними, балансом або платіжною інформацією.</div>
+</section>
+<section class="panel"><div class="result-head"><h2>② Висновок MYSHKA</h2><span class="pill">Лише аналітика</span></div><div id="result" class="result placeholder">Тут з'явиться аналіз після завантаження графіка.</div><div class="warning">⚠️ ШІ може неправильно прочитати свічки, індикатори або рівні. Скриншот не містить усіх ринкових даних. Не використовуй цей висновок як гарантію чи самостійну підставу для угоди.</div></section>
+</div>
+<footer class="foot">MYSHKA TRADING AI · НЕ ВИКОНУЄ УГОД · НЕ Є ФІНАНСОВОЮ ПОРАДОЮ</footer>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let selectedFile = null;
+$('image').addEventListener('change', () => {
+  selectedFile = $('image').files?.[0] || null;
+  const preview = $('preview');
+  if (!selectedFile) { preview.style.display='none'; preview.removeAttribute('src'); return; }
+  if (!['image/png','image/jpeg','image/webp'].includes(selectedFile.type)) { selectedFile=null; $('image').value=''; alert('Підтримуються PNG, JPG та WEBP.'); return; }
+  if (selectedFile.size > 6 * 1024 * 1024) { selectedFile=null; $('image').value=''; alert('Файл завеликий. Максимум 6 МБ.'); return; }
+  preview.src = URL.createObjectURL(selectedFile); preview.style.display='block';
+});
+async function dataUrl(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});}
+$('analyze').addEventListener('click', async () => {
+  const token=$('access').value.trim();
+  if(!token){$('result').textContent='Введи код доступу.';$('result').className='result error';return;}
+  if(!selectedFile){$('result').textContent='Спочатку завантаж скриншот графіка.';$('result').className='result error';return;}
+  const button=$('analyze');button.disabled=true;button.textContent='Аналізую графік…';
+  $('result').textContent='MYSHKA вивчає скриншот. Це може зайняти кілька секунд.';$('result').className='result';
+  try{
+    const imageData=await dataUrl(selectedFile);
+    const response=await fetch('/api/trading/analyze',{method:'POST',headers:{'Content-Type':'application/json','x-myshka-trading-access':token},body:JSON.stringify({image:imageData,asset:$('asset').value.trim(),timeframe:$('timeframe').value,context:$('context').value.trim()})});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.error||'Не вдалося виконати аналіз.');
+    $('result').textContent=data.analysis||'Модель не повернула текст аналізу.';
+    $('result').className='result';
+    $('connection').textContent='AI підключено';
+  }catch(error){$('result').textContent=error.message||'Сталася помилка.';$('result').className='result error';}
+  finally{button.disabled=false;button.textContent='Проаналізувати графік';}
+});
+fetch('/api/trading/analyze',{method:'GET'}).then(r=>r.json()).then(d=>{if(d.configured)$('connection').textContent='Сервер готовий';else $('connection').textContent='Потрібне налаштування';}).catch(()=>$('connection').textContent='Сервер недоступний');
+</script></body></html>
