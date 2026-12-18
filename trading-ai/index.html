@@ -38,7 +38,7 @@ $('image').addEventListener('change', () => {
   const preview = $('preview');
   if (!selectedFile) { preview.style.display='none'; preview.removeAttribute('src'); return; }
   if (!['image/png','image/jpeg','image/webp'].includes(selectedFile.type)) { selectedFile=null; $('image').value=''; alert('Підтримуються PNG, JPG та WEBP.'); return; }
-  if (selectedFile.size > 6 * 1024 * 1024) { selectedFile=null; $('image').value=''; alert('Файл завеликий. Максимум 6 МБ.'); return; }
+  if (selectedFile.size > 3 * 1024 * 1024) { selectedFile=null; $('image').value=''; alert('Файл завеликий. Максимум 3 МБ.'); return; }
   preview.src = URL.createObjectURL(selectedFile); preview.style.display='block';
 });
 async function dataUrl(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});}
