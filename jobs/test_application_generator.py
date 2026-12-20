@@ -116,6 +116,7 @@ class ApplicationGeneratorTests(unittest.TestCase):
     def test_candidate_portfolio_includes_artstation_and_github(self):
         profile = dict(self.profile)
         profile["portfolio_url"] = "https://www.artstation.com/omelyan_padovsky"
+        profile["portfolio_3d_url"] = "https://www.artstation.com/omelyan_padovsky"
         profile["github_url"] = "https://github.com/omeljanpadovcky-create"
         package = generate_application(self.job, profile)
         links = package["portfolio"]["links"]
