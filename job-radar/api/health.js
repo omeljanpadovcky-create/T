@@ -2,7 +2,7 @@ export default function handler(req, res) {
   res.status(200).json({
     ok: true,
     app: "ТРЕЙДМИШКА · JOB RADAR",
-    version: "1.4.0",
+    version: "1.5.0",
     configured: {
       telegram: Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID),
       deduplication: true,
@@ -14,10 +14,10 @@ export default function handler(req, res) {
       externalEmailOrAtsSubmission: false,
       privateDraftsStoredInPublicRepository: false
     },
-    schedule: "Telegram polling every 5 minutes; vacancy scans every 15 minutes via GitHub Actions",
-    delivery: "Telegram vacancy cards and daily report",
+    schedule: "Vacancy scans every 15 minutes via GitHub Actions; up to 20 new listings per scan",
+    delivery: "Plain Telegram vacancy cards with direct links; no interactive buttons",
     duplicateProtection: "Persistent jobs/seen.json state committed by GitHub Actions",
-    minimumScore: 80,
-    profile: "Remote 3D / Blender / Game Art / characters / props / environment art / illustration · all experience levels · English is not an exclusion filter · Ukraine / Europe / EMEA / worldwide where eligible"
+    minimumScore: 1,
+    profile: "Remote paid 3D / Blender / Game Character / Game Asset / AI 3D roles · Substance Painter / UV / PBR / baking / retopology / UE5 / Hunyuan · all experience levels · English is not an exclusion filter · Ukraine / Europe / EMEA / worldwide where eligible"
   });
 }

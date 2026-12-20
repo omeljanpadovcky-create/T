@@ -4,14 +4,27 @@
   "skills": [
     "Blender",
     "3D modeling",
-    "Game assets",
-    "Character design",
+    "Game asset creation",
+    "Character modeling",
+    "Substance 3D Painter",
+    "UV unwrapping",
+    "PBR texturing",
+    "Baking",
+    "Retopology",
+    "Unreal Engine 5",
     "Photoshop",
     "Illustrator",
-    "digital art",
-    "visual composition"
+    "Figma",
+    "Hunyuan AI 3D generation",
+    "ChatGPT",
+    "Claude",
+    "AI-assisted research",
+    "AI ideation",
+    "AI-assisted coding",
+    "Shopify",
+    "Basic HTML/CSS"
   ],
-  "notes": "Candidate completed Photoshop design training at IT Step in 2021. This is education/training, not internship or paid employment. Public employer-facing CV page: https://omelyan-padovsky-cv.vercel.app. Public ArtStation portfolio is configured. English level A2; contact email and salary preference remain unset as repository secrets.",
+  "notes": "Junior 3D Artist focused on game characters and game-ready assets. Around five years of graphic-design practice in Photoshop and Illustrator. 15 Blender projects on ArtStation. Two years of project-based training at IT Step Academy; Shag Academy design certificate. Freelance graphic design since 2024 and founder of Lapi World Shopify store. Electronics studies at Ivan Franko National University of Lviv, 2021–2025; degree completion status not specified. AI tools: Hunyuan for AI 3D generation; ChatGPT and Claude for research, ideation and coding support. English is not an automatic job filter. Do not invent experience or submit applications automatically.",
   "portfolio_url": "https://www.artstation.com/omelyan_padovsky",
   "portfolio_3d_url": "https://www.artstation.com/omelyan_padovsky",
   "portfolio_game_art_url": "https://www.artstation.com/omelyan_padovsky",
@@ -20,10 +33,18 @@
   "location": "Lviv, Ukraine",
   "training": [
     {
-      "organization": "IT Step",
-      "program": "Photoshop design",
-      "year": "2021",
+      "organization": "IT Step Academy",
+      "program": "Two-year project-based training in digital design and creative production",
+      "year": "completed",
       "type": "completed training"
+    },
+    {
+      "organization": "Shag Academy",
+      "program": "Design certificate",
+      "year": "completed",
+      "type": "certificate"
     }
-  ]
+  ],
+  "github_url": "https://github.com/omeljanpadovcky-create",
+  "portfolio_ai_url": "https://github.com/omeljanpadovcky-create"
 }

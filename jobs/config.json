@@ -1,5 +1,8 @@
 {
   "target_titles": [
+    "AI 3D Generalist",
+    "AI 3D Character Artist",
+    "AI 3D Artist",
     "3D Artist",
     "Junior 3D Artist",
     "Trainee 3D Artist",
@@ -50,7 +53,11 @@
     "matte painter",
     "photobashing",
     "key art",
-    "visual development"
+    "visual development",
+    "AI trainer",
+    "data annotator",
+    "prompt engineer",
+    "LLM evaluator"
   ],
   "skills": [
     "blender",
@@ -75,7 +82,20 @@
     "unreal engine",
     "unity",
     "pbr",
-    "retopology"
+    "retopology",
+    "Substance 3D Painter",
+    "UV unwrapping",
+    "PBR texturing",
+    "baking",
+    "Unreal Engine 5",
+    "Hunyuan",
+    "AI 3D generation",
+    "AI-assisted 3D",
+    "ChatGPT",
+    "Claude",
+    "rigging",
+    "skeletons",
+    "animation"
   ],
   "allowed_locations": [
     "worldwide",
@@ -86,6 +106,6 @@
     "european union",
     "emea"
   ],
-  "minimum_score": 80,
-  "max_results_per_run": null
+  "minimum_score": 1,
+  "max_results_per_run": 20
 }

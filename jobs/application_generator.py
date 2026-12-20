@@ -23,7 +23,7 @@ def generate_application(job, profile):
     location = clean(job.get("location")) or "Remote"
     description = clean(job.get("description"))
     skills = matched_skills(job, profile)
-    skills_text = ", ".join(skills[:4]) if skills else "visual design and creative work"
+    skills_text = ", ".join(skills[:6]) if skills else "3D art, character modeling and game asset production"
     name = profile.get("name") or "[YOUR NAME]"
     training = profile.get("training", [])
     training_lines = [
@@ -35,6 +35,7 @@ def generate_application(job, profile):
         if training_lines else ""
     )
     portfolio_url = (profile.get("portfolio_url") or "").strip()
+    github_url = (profile.get("github_url") or profile.get("portfolio_ai_url") or "").strip()
     cv_url = (profile.get("cv_url") or "").strip()
     email = (profile.get("contact_email") or "").strip()
     phone = (profile.get("contact_phone") or "").strip()
@@ -44,9 +45,9 @@ def generate_application(job, profile):
 
     cover_letter = (
         f"Hello {company} team,\n\n"
-        f"I am applying for the {title} position. I am a designer based in Ukraine. "
-        f"My creative work includes {skills_text}. I enjoy turning ideas into clear, "
-        "thoughtful visuals and improving my work through feedback."
+        f"I am applying for the {title} position. I am a Junior 3D Artist based in Ukraine, focused on game characters and game-ready assets. "
+        f"My workflow includes {skills_text}. I work with Blender and the 3D asset pipeline, including modeling, UVs, PBR texturing, baking and retopology. "
+        "I also use Hunyuan, ChatGPT and Claude to support 3D ideation, research and production workflows."
         f"{training_sentence}\n\n"
         f"I would be glad to discuss how my skills could support {company}'s team. "
         "Thank you for considering my application.\n\n"
@@ -57,7 +58,9 @@ def generate_application(job, profile):
     if phone:
         cover_letter += f"\nPhone: {phone}"
     if portfolio_url:
-        cover_letter += f"\nPortfolio: {portfolio_url}"
+        cover_letter += f"\nArtStation portfolio: {portfolio_url}"
+    if github_url:
+        cover_letter += f"\nGitHub / AI projects: {github_url}"
     else:
         cover_letter += "\nPortfolio: [ADD YOUR PORTFOLIO LINK BEFORE SENDING]"
 
@@ -73,14 +76,16 @@ def generate_application(job, profile):
     if phone:
         email_body += f"\nPhone: {phone}"
     if portfolio_url:
-        email_body += f"\nPortfolio: {portfolio_url}"
+        email_body += f"\nArtStation portfolio: {portfolio_url}"
+    if github_url:
+        email_body += f"\nGitHub / AI projects: {github_url}"
     else:
         email_body += "\nPortfolio: [ADD YOUR PORTFOLIO LINK]"
     if cv_url:
         email_body += f"\nCV: {cv_url}"
 
     intro = (
-        f"My name is {name}. I am a designer from Ukraine. "
+        f"My name is {name}. I am a Junior 3D Artist from Ukraine, focused on game characters and game-ready assets. "
         f"My work includes {skills_text}."
         f"{training_sentence} I am looking for a remote opportunity "
         "where I can contribute, learn and grow."
@@ -89,6 +94,10 @@ def generate_application(job, profile):
         intro += f"\nEmail: {email}"
     if phone:
         intro += f"\nPhone: {phone}"
+    if portfolio_url:
+        intro += f"\nArtStation: {portfolio_url}"
+    if github_url:
+        intro += f"\nGitHub: {github_url}"
     salary_answer = (
         f"My salary expectation is {salary_expectation}. I am open to discussing the final rate "
         "based on the responsibilities and workload."
@@ -113,11 +122,14 @@ def generate_application(job, profile):
         ("3D / Blender", profile.get("portfolio_3d_url"), ["3d", "blender", "model", "character", "environment", "prop artist"]),
         ("Game Art", profile.get("portfolio_game_art_url"), ["game art", "game artist", "game asset", "unity", "unreal"]),
         ("Graphic / UI design", profile.get("portfolio_design_url"), ["graphic", "visual design", "ui/ux", "web design"]),
-        ("Illustration", profile.get("portfolio_illustration_url"), ["illustration", "illustrator", "concept art", "book cover"])
+        ("Illustration", profile.get("portfolio_illustration_url"), ["illustration", "illustrator", "concept art", "book cover"]),
+        ("GitHub / AI-assisted projects", github_url, ["ai", "artificial intelligence", "technical artist", "pipeline", "automation", "tool", "generation"])
     ]
     for label, url, keywords in portfolio_options:
         if url and any(word in role_text for word in keywords):
             portfolio_links.append({"label": label, "url": url})
+    if github_url and not any(item["url"] == github_url for item in portfolio_links):
+        portfolio_links.append({"label": "GitHub / AI-assisted projects", "url": github_url})
     if portfolio_url and not any(item["url"] == portfolio_url for item in portfolio_links):
         portfolio_links.append({"label": "Main portfolio", "url": portfolio_url})
     portfolio_state = (
@@ -135,8 +147,7 @@ def generate_application(job, profile):
         email_body = email_body.replace("[ADD YOUR PORTFOLIO LINK]", selected_links_text)
     cv_state = f"Configured: {cv_url}" if cv_url else "No CV link configured."
     requirements = []
-    for phrase in ["English", "portfolio", "resume", "CV", "Blender", "Figma",
-                   "Photoshop", "Illustrator", "experience", "salary", "availability"]:
+    for phrase in ["English", "portfolio", "resume", "CV", "Blender", "Substance Painter", "UV", "PBR", "baking", "retopology", "Unreal Engine 5", "Hunyuan", "Figma", "Photoshop", "Illustrator", "experience", "salary", "availability"]:
         if phrase.lower() in description.lower():
             requirements.append(phrase)
 

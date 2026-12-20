@@ -1,6 +1,6 @@
 import unittest
 
-from bot import build_ukrainian_conclusion, score_job
+from bot import build_ukrainian_conclusion, is_delivery_qualified, score_job
 
 
 class JobRadarFilterTests(unittest.TestCase):
@@ -60,9 +60,22 @@ class JobRadarFilterTests(unittest.TestCase):
         self.assertEqual(score, 0)
         self.assertIn("Geography excludes", reason)
 
-    def test_minimum_score_is_eighty(self):
+    def test_no_high_relevance_threshold_blocks_matching_jobs(self):
         from bot import CONFIG
-        self.assertEqual(CONFIG.get("minimum_score"), 80)
+        self.assertEqual(CONFIG.get("minimum_score"), 1)
+        self.assertTrue(is_delivery_qualified(60))
+        self.assertFalse(is_delivery_qualified(0))
+
+    def test_delivery_batch_is_twenty(self):
+        from bot import CONFIG
+        self.assertEqual(CONFIG.get("max_results_per_run"), 20)
+
+    def test_ai_3d_character_artist_is_accepted(self):
+        score, reason = score_job(self.job(
+            "AI 3D Character Artist",
+            "Blender, Substance 3D Painter, UV unwrapping, PBR texturing, baking, retopology, Unreal Engine 5, game-ready characters"
+        ))
+        self.assertGreaterEqual(score, 80, reason)
 
     def test_ui_ux_role_is_outside_current_scope(self):
         score, reason = score_job(self.job("UI/UX Designer", "Figma and web design"))
