@@ -927,9 +927,16 @@ def vacancy_salary(job):
 
 
 def has_advertised_salary(job):
-    """Only accept vacancies with a concrete salary or payment rate in the listing."""
+    """Only accept vacancies with a concrete numeric salary or payment rate."""
     value = vacancy_salary(job)
-    return bool(value and value != "Не вказано")
+    if not value or value == "Не вказано":
+        return False
+    return bool(re.search(
+        r"(?:[$€£]\\s*\\d|\\b(?:USD|EUR|GBP|UAH)\\s*\\d|"
+        r"\\d[\\d,.]*\\s*(?:USD|EUR|GBP|UAH|per\\s+(?:hour|month|year)|/\\s*(?:hr|hour|mo|month|yr|year))|"
+        r"\\d[\\d,.]*\\s*[-–—]\\s*\\d[\\d,.]*)",
+        value, re.I
+    ))
 
 
 def summarize_vacancy_description(raw_description):
