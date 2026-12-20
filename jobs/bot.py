@@ -926,6 +926,12 @@ def vacancy_salary(job):
     return "Не вказано"
 
 
+def has_advertised_salary(job):
+    """Only accept vacancies with a concrete salary or payment rate in the listing."""
+    value = vacancy_salary(job)
+    return bool(value and value != "Не вказано")
+
+
 def summarize_vacancy_description(raw_description):
     """Use APInex AI for a grounded two-sentence summary; fall back locally."""
     text = html.unescape(re.sub(r"<[^>]+>", " ", as_text(raw_description)))
@@ -1007,6 +1013,8 @@ def summarize_vacancy_description(raw_description):
 def send_job_card(job, short_id):
     """Send only vacancies that meet the configured relevance threshold."""
     score = int(job.get("score") or 0)
+    if not has_advertised_salary(job):
+        raise ValueError("Vacancy has no explicitly advertised salary or payment rate.")
     if not is_delivery_qualified(score):
         raise ValueError(
             f"Vacancy score {score}/100 is below the delivery threshold "
@@ -1097,9 +1105,12 @@ def main():
     rejection_counts = {}
     eligible_count = 0
     for job in jobs:
+        # Strict user requirement: never send listings without an explicitly
+        # advertised salary/payment rate. Unknown compensation is excluded.
+        if not has_advertised_salary(job):
+            rejection_counts["Зарплату не вказано"] = rejection_counts.get("Зарплату не вказано", 0) + 1
+            continue
         score, reason = score_job(job)
-        # Send every collected listing with a title and URL. No role, score,
-        # location, experience, salary, or relevance threshold blocks delivery.
         if not is_delivery_qualified(score):
             rejection_counts[reason] = rejection_counts.get(reason, 0) + 1
             continue

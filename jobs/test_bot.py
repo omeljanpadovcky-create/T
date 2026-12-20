@@ -10,6 +10,7 @@ from bot import (
     is_delivery_qualified,
     summarize_vacancy_description,
     vacancy_salary,
+    has_advertised_salary,
 )
 
 
@@ -20,6 +21,7 @@ def sample_job(**overrides):
         "location": "Remote — Worldwide",
         "url": "https://example.com/jobs/junior-3d-artist",
         "description": "Create Blender game assets. English A2/B1 is acceptable.",
+        "salary": "$1200/month",
         "tags": ["Blender", "3D modeling"],
         "source": "Test",
         "remote": True,
@@ -156,8 +158,24 @@ class VacancyCardTests(unittest.TestCase):
         self.assertNotIn("reply_markup", send.call_args.kwargs)
 
     def test_salary_uses_only_advertised_value(self):
-        self.assertEqual(vacancy_salary(sample_job()), "Не вказано")
-        self.assertIn("$1200", vacancy_salary(sample_job(salary="$1200/month")))
+        self.assertIn("$1200", vacancy_salary(sample_job()))
+        self.assertIn("$1500", vacancy_salary(sample_job(salary="$1500/month")))
+        self.assertEqual(vacancy_salary(sample_job(salary="", description="Create Blender assets")), "Не вказано")
+
+    def test_missing_salary_is_not_delivery_eligible(self):
+        self.assertTrue(has_advertised_salary(sample_job()))
+        self.assertFalse(has_advertised_salary(sample_job(salary="", description="Create Blender assets")))
+
+    def test_sender_rejects_vacancy_without_advertised_salary(self):
+        job = {
+            "score": 90, "title": "3D Artist", "company": "Studio",
+            "location": "Remote Worldwide", "url": "https://example.com/job",
+            "description": "Create Blender game assets.", "salary": ""
+        }
+        with patch("bot.send_telegram") as send:
+            with self.assertRaisesRegex(ValueError, "no explicitly advertised salary"):
+                send_job_card(job, "test")
+        self.assertEqual(send.call_count, 0)
 
 
 class DescriptionSummaryTests(unittest.TestCase):
