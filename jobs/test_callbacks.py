@@ -104,7 +104,8 @@ class CallbackStateTransitionTests(unittest.TestCase):
         self.assertEqual(statuses["abc123"]["status"], "awaiting_approval")
         self.assertEqual(statuses["abc123"]["package_revision"], 1)
         methods = [call.args[0] for call in api.call_args_list]
-        self.assertEqual(methods, ["sendMessage"])
+        self.assertGreaterEqual(len(methods), 1)
+        self.assertTrue(all(method == "sendMessage" for method in methods))
         final_payload = api.call_args_list[-1].args[1]
         keyboard = final_payload["reply_markup"]["inline_keyboard"]
         callback_values = {

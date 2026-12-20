@@ -113,6 +113,21 @@ class ApplicationGeneratorTests(unittest.TestCase):
         self.assertIn("Не налаштовано посилання на CV", rendered)
         self.assertIn("Не вказано контактну пошту", rendered)
 
+    def test_candidate_portfolio_includes_artstation_and_github(self):
+        profile = dict(self.profile)
+        profile["portfolio_url"] = "https://www.artstation.com/omelyan_padovsky"
+        profile["github_url"] = "https://github.com/omeljanpadovcky-create"
+        package = generate_application(self.job, profile)
+        links = package["portfolio"]["links"]
+        self.assertIn(
+            {"label": "3D / Blender", "url": "https://www.artstation.com/omelyan_padovsky"},
+            links
+        )
+        self.assertIn(
+            {"label": "GitHub / AI-assisted projects", "url": "https://github.com/omeljanpadovcky-create"},
+            links
+        )
+        self.assertIn("GitHub / AI projects", package["cover_letter"])
 
 if __name__ == "__main__":
     unittest.main()

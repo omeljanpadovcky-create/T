@@ -85,7 +85,7 @@ class JobFilterTests(unittest.TestCase):
         self.assertEqual(score, 0)
         self.assertIn("Unpaid", reason)
 
-    def test_keeps_lower_scoring_remote_target_role_but_delivery_filter_rejects_it(self):
+    def test_keeps_lower_scoring_remote_target_role_and_delivers_it(self):
         score, reason = score_job(sample_job(
             title="3D Artist",
             location="Remote Worldwide",
@@ -95,21 +95,22 @@ class JobFilterTests(unittest.TestCase):
         self.assertGreater(score, 0)
         self.assertLess(score, 80)
         self.assertIn("lower relevance", reason)
-        self.assertFalse(is_delivery_qualified(score))
+        self.assertTrue(is_delivery_qualified(score))
 
 
-    def test_only_scores_80_and_above_are_delivery_qualified(self):
+    def test_all_positive_scores_are_delivery_qualified(self):
         self.assertFalse(is_delivery_qualified(0))
-        self.assertFalse(is_delivery_qualified(1))
-        self.assertFalse(is_delivery_qualified(79))
+        self.assertTrue(is_delivery_qualified(1))
+        self.assertTrue(is_delivery_qualified(60))
+        self.assertTrue(is_delivery_qualified(79))
         self.assertTrue(is_delivery_qualified(80))
         self.assertTrue(is_delivery_qualified(100))
         self.assertFalse(is_delivery_qualified(101))
 
 
 class VacancyCardTests(unittest.TestCase):
-    def test_sender_rejects_scores_below_80_without_telegram_call(self):
-        for score in (0, 1, 79):
+    def test_sender_rejects_only_zero_score_without_telegram_call(self):
+        for score in (0,):
             job = {
                 "score": score, "title": "3D Artist", "company": "Studio",
                 "location": "Remote Worldwide", "url": "https://example.com/job",
@@ -122,8 +123,8 @@ class VacancyCardTests(unittest.TestCase):
                     send_job_card(job, "test")
             self.assertEqual(send.call_count, 0)
 
-    def test_sender_allows_score_80_and_100(self):
-        for score in (80, 100):
+    def test_sender_allows_lower_positive_scores(self):
+        for score in (1, 60, 79, 80, 100):
             job = {
                 "score": score, "title": "3D Artist", "company": "Studio",
                 "location": "Remote Worldwide", "url": "https://example.com/job",
