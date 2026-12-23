@@ -932,9 +932,9 @@ def has_advertised_salary(job):
     if not value or value == "Не вказано":
         return False
     return bool(re.search(
-        r"(?:[$€£]\\s*\\d|\\b(?:USD|EUR|GBP|UAH)\\s*\\d|"
-        r"\\d[\\d,.]*\\s*(?:USD|EUR|GBP|UAH|per\\s+(?:hour|month|year)|/\\s*(?:hr|hour|mo|month|yr|year))|"
-        r"\\d[\\d,.]*\\s*[-–—]\\s*\\d[\\d,.]*)",
+        r"(?:[$€£]\s*\d|\b(?:USD|EUR|GBP|UAH)\s*\d|"
+        r"\d[\d,.]*\s*(?:USD|EUR|GBP|UAH|per\s+(?:hour|month|year)|/\s*(?:hr|hour|mo|month|yr|year))|"
+        r"\d[\d,.]*\s*[-–—]\s*\d[\d,.]*)",
         value, re.I
     ))
 
