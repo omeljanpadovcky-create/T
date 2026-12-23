@@ -130,7 +130,7 @@ class VacancyCardTests(unittest.TestCase):
             job = {
                 "score": score, "title": "3D Artist", "company": "Studio",
                 "location": "Remote Worldwide", "url": "https://example.com/job",
-                "description": "3D game assets", "source": "Test",
+                "description": "3D game assets", "source": "Test", "salary": "$1200/month",
             }
             with patch("bot.summarize_vacancy_description", return_value="Summary"), patch(
                 "bot.send_telegram"
@@ -143,7 +143,7 @@ class VacancyCardTests(unittest.TestCase):
         job = {
             "id": "abc123", "title": "Junior 3D Artist", "company": "Example Studio",
             "location": "Remote · Worldwide", "url": "https://example.com/jobs/junior-3d-artist",
-            "description": "Blender and game-ready assets", "source": "Test", "score": 90,
+            "description": "Blender and game-ready assets", "source": "Test", "score": 90, "salary": "$1200/month",
             "reason": "3D Artist"
         }
         with patch("bot.summarize_vacancy_description", return_value="Summary"), patch(
