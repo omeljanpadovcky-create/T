@@ -108,5 +108,5 @@
   ],
   "minimum_score": 1,
   "max_results_per_run": 20,
-  "require_advertised_salary": true
+  "require_advertised_salary": false
 }
